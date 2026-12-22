@@ -1,0 +1,99 @@
+name: Build Offline Android APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies & build web bundle
+        run: |
+          npm install
+          npm run build
+
+      - name: Initialize Capacitor Android project (Android 9+ offline)
+        run: |
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+
+      - name: Configure portrait orientation & strip INTERNET permission for offline player
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          # Remove internet & network permissions so the APK runs strictly offline
+          sed -i '/android\.permission\.INTERNET/d' "$MANIFEST"
+          sed -i '/android\.permission\.ACCESS_NETWORK_STATE/d' "$MANIFEST"
+          sed -i '/android\.permission\.ACCESS_WIFI_STATE/d' "$MANIFEST"
+          # Lock portrait orientation on MainActivity
+          python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          txt = open(p).read()
+          if "android:screenOrientation" not in txt:
+              txt = txt.replace(
+                  "android:name=\".MainActivity\"",
+                  "android:name=\".MainActivity\" android:screenOrientation=\"portrait\""
+              )
+          open(p, "w").write(txt)
+          '
+          # Ensure Android 9 (API 28) compatibility (minSdk 26 / target 34)
+          VARS="android/variables.gradle"
+          if [ -f "$VARS" ]; then
+            sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 26/g' "$VARS"
+            sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 34/g' "$VARS"
+            sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 34/g' "$VARS"
+          fi
+          # Use custom generated PNG launcher icons across all densities
+          if [ -f "public/pwa-512x512.png" ]; then
+            for dir in android/app/src/main/res/mipmap-*; do
+              if [ -d "$dir" ]; then
+                cp public/pwa-192x192.png "$dir/ic_launcher.png"
+                cp public/pwa-192x192.png "$dir/ic_launcher_round.png"
+                cp public/pwa-maskable-512x512.png "$dir/ic_launcher_foreground.png"
+              fi
+            done
+          fi
+
+      - name: Build installable Android APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../MIMI-WORLD-offline.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MIMI-WORLD-offline-apk
+          path: MIMI-WORLD-offline.apk
+
+      - name: Publish downloadable GitHub Release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: MIMI WORLD Offline APK (v1.0.${{ github.run_number }})
+          body: |
+            Installable **100% offline** Android 9+ APK for **MIMI WORLD** (optimized for OILSKY M303-PRO, portrait orientation, zero internet permissions, local save storage).
+          files: MIMI-WORLD-offline.apk

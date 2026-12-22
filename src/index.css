@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+:root {
+  --font-display: ui-rounded, "Nunito", "Quicksand", "SF Pro Rounded", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: ui-rounded, "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bg-canvas: #fdf4ec;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8e9dd;
+  --text-primary: #3b2a34;
+  --text-muted: #7b626f;
+  --accent-rose: #e85d88;
+  --accent-rose-dark: #c9416d;
+  --accent-gold: #d99414;
+  --accent-mint: #2c9f72;
+  --accent-sky: #3c91d9;
+  --accent-plum: #8364c4;
+  --border-soft: rgba(59, 42, 52, 0.1);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-pb {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.safe-pt {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+/* Custom GPU-friendly pet & game animations */
+@keyframes mimi-breathe {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50% { transform: scaleY(1.03) scaleX(0.985); }
+}
+
+@keyframes mimi-tail {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(12deg); }
+}
+
+@keyframes mimi-ear-l {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  92% { transform: rotate(-9deg); }
+  96% { transform: rotate(2deg); }
+}
+
+@keyframes mimi-ear-r {
+  0%, 80%, 100% { transform: rotate(0deg); }
+  85% { transform: rotate(10deg); }
+  90% { transform: rotate(-2deg); }
+}
+
+@keyframes mimi-jump {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  15% { transform: translateY(4px) scaleY(0.94); }
+  45% { transform: translateY(-28px) scaleY(1.06); }
+  75% { transform: translateY(2px) scaleY(0.96); }
+}
+
+@keyframes mimi-chew {
+  0%, 100% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(3px) scale(1.03, 0.96); }
+  50% { transform: translateY(-2px) scale(0.99, 1.02); }
+  75% { transform: translateY(3px) scale(1.03, 0.96); }
+}
+
+@keyframes mimi-step {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-6px) rotate(1deg); }
+}
+
+@keyframes mimi-pet {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.05, 0.94) rotate(-2deg); }
+  60% { transform: scale(0.98, 1.04) rotate(2deg); }
+}
+
+@keyframes mimi-sleep-float {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(16px, -42px) scale(1.15); opacity: 0; }
+}
+
+@keyframes particle-rise {
+  0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+  20% { opacity: 1; transform: translate(-50%, -12px) scale(1.1); }
+  100% { transform: translate(-50%, -68px) scale(0.9); opacity: 0; }
+}
+
+@keyframes bubble-bob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.08); }
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.88); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes gentle-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+@keyframes sad-droop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+.anim-breathe { animation: mimi-breathe 2.9s ease-in-out infinite; transform-origin: center bottom; }
+.anim-tail { animation: mimi-tail 2.4s ease-in-out infinite; transform-origin: 18px 92px; }
+.anim-ear-l { animation: mimi-ear-l 4.2s ease-in-out infinite; transform-origin: 68px 58px; }
+.anim-ear-r { animation: mimi-ear-r 5.1s ease-in-out infinite; transform-origin: 132px 58px; }
+.anim-jump { animation: mimi-jump 0.72s cubic-bezier(0.22, 1, 0.36, 1) infinite; transform-origin: center bottom; }
+.anim-chew { animation: mimi-chew 0.52s ease-in-out infinite; transform-origin: center bottom; }
+.anim-step { animation: mimi-step 0.42s ease-in-out infinite; transform-origin: center bottom; }
+.anim-pet { animation: mimi-pet 0.55s ease-in-out infinite; transform-origin: center bottom; }
+.anim-sleep-z { animation: mimi-sleep-float 2.2s ease-out infinite; }
+.anim-particle { animation: particle-rise 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.anim-bubble { animation: bubble-bob 1.8s ease-in-out infinite; }
+.anim-pop { animation: pop-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.anim-sway { animation: gentle-sway 3.6s ease-in-out infinite; transform-origin: center bottom; }
+.anim-sad { animation: sad-droop 2.6s ease-in-out infinite; transform-origin: center bottom; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-breathe,
+  .anim-tail,
+  .anim-ear-l,
+  .anim-ear-r,
+  .anim-jump,
+  .anim-chew,
+  .anim-step,
+  .anim-pet,
+  .anim-sleep-z,
+  .anim-particle,
+  .anim-bubble,
+  .anim-sway,
+  .anim-sad {
+    animation: none !important;
+  }
+}
+
+/* Subtle custom scrollbar for small touch screens */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
